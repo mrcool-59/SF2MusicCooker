@@ -147,6 +147,8 @@
     "pcmSlots": 17, // Number of vanilla PCM samples
     "pcmNameFormat": "PCM_BANK_{0}_INDEX", // ASM bank name pattern in pcm_samples.asm file
 
+    "z80clock": 3579545, // Used to compute the optimal wait period for PCM samples
+
     "ymFrequenciesSlotsPatch": "EXPANDED_YM_FREQUENCIES", // (Optional) Name of the patch that, if present, will override the number of YM frequencies slots
     "ymFrequenciesSlots": 84, // (Optional) Number of vanilla YM frequencies slots, if omitted it will be deduced from ym_frequencies.asm file
 

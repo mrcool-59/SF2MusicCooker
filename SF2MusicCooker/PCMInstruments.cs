@@ -66,25 +66,6 @@ namespace SF2MusicCooker
                 throw new FormatException("Invalid bank string: " + x);
             }
 
-            /// <summary>
-            /// Get sample rate from 'period' (borrowed from Wiz code).
-            /// </summary>
-            public static int ComputeRate(int period)
-            {
-                // Some notable values => 1: 13250, 20: 7000, 40: 4600, 80: 2800
-                return (int)(3012000 * Math.Pow(period + 32.07, -1.573) + 1005) / 50 * 50;
-            }
-
-            /// <summary>
-            /// Given a sample 'rate', compute the period to play the sample at.
-            /// </summary>
-            public static int ComputePeriod(int rate)
-            {
-                int[] periods = new int[255];
-                for (int i = 0; i < periods.Length; i++) periods[i] = i + 1;
-                return Tools.SelectMin(periods, period => Math.Abs(ComputeRate(period) - rate));
-            }
-
             public PCMSample(int period, int bank, int length, int offset)
             {
                 Period = period;
@@ -132,16 +113,16 @@ namespace SF2MusicCooker
         private readonly int[] _numbers;
         private readonly string _nameFormat; // Typically "PCM_BANK_{0}_INDEX" with starting index 0 (previously was "DAC_BANK_{0}" with starting index 1)
 
-        private static void Prepare(Sample sample, int a4tuning, int note, out byte[] data, out int period)
+        private void Prepare(Sample sample, int a4tuning, int note, out byte[] data, out int period)
         {
-            int actualPeriod = PCMSample.ComputePeriod(sample.Rate);
-            int actualRate = PCMSample.ComputeRate(actualPeriod);
+            int actualPeriod = Period.ComputePeriod(sample.Rate);
+            int actualRate = Period.ComputeRate(actualPeriod);
             data = Resample(sample.Data, sample.Rate, actualRate);
             Sample.HalfwayShiftInPlace(data);
 
             float coeff = (float)a4tuning / FurnaceFile.StandardA4Tuning;
             int playRate = PitchTable.ShiftFrequency(actualRate, note - NoteBible.C4_VALUE, coeff);
-            period = PCMSample.ComputePeriod(playRate);
+            period = Period.ComputePeriod(playRate);
         }
 
         private static byte[] Resample(byte[] data, int fromRate, int toRate)
@@ -207,6 +188,11 @@ namespace SF2MusicCooker
                 if (sample.Offset >= offset + length) _slots[i] = new PCMSample(sample.Period, bank, sample.Length, sample.Offset - length);
             }
         }
+
+        /// <summary>
+        /// The period settings to feed PCM samples to the DAC.
+        /// </summary>
+        public DACPeriod Period { get; }
 
         /// <summary>
         /// Number of banks to store PCM samples.
@@ -440,7 +426,7 @@ namespace SF2MusicCooker
                     int offset = Tools.ConvertASMValue(values[3].Trim()) - BASE_OFFSET;
 
                     _cursors[bank] = Math.Max(_cursors[bank], length + offset);
-                    _slots[index] = new PCMSample(period, bank, length, offset);
+                    _slots[index] = new PCMSample(Period.TranslateVanillaPeriod(period), bank, length, offset);
                     index++;
                 }
                 else
@@ -529,12 +515,14 @@ namespace SF2MusicCooker
             return lookup;
         }
 
-        public PCMInstruments(int slots, string nameFormat, BankDefinition[] definitions)
+        public PCMInstruments(int slots, string nameFormat, BankDefinition[] definitions, DACPeriod period)
         {
             if (nameFormat == null || !nameFormat.Contains("{0}")) throw new ArgumentException("must contain a '{0}' token", nameof(nameFormat));
             if (definitions == null) throw new ArgumentNullException(nameof(definitions));
             if (slots <= 0) throw new ArgumentOutOfRangeException(nameof(slots), "cannot be zero or negative");
             if (slots > MAX_SLOTS) throw new NotSupportedException(MAX_SLOTS + " sample slots is the absolute maximum limit");
+
+            Period = period ?? throw new ArgumentNullException(nameof(period));
 
             _slots = new PCMSample[slots];
             _banks = new byte[definitions.Length][];

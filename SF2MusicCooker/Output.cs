@@ -57,7 +57,7 @@ namespace SF2MusicCooker
         /// </summary>
         public bool SupportCustomFrequencies { get; }
 
-        public Output(string name, FilePaths paths, PitchTable.PitchOffsets pitch, Bank[] banks, BankSFX[] sfxBanks, PCMInstruments.BankDefinition[] pcmBanks, int pcmSlots, string pcmNameFormat, int ymInstrumentsLength, int ymFrequenciesSlots = 0, int[] musicPairs = null, string soundTestTemplate = null)
+        public Output(string name, FilePaths paths, PitchTable.PitchOffsets pitch, Bank[] banks, BankSFX[] sfxBanks, PCMInstruments.BankDefinition[] pcmBanks, int pcmSlots, string pcmNameFormat, DACPeriod period, int ymInstrumentsLength, int ymFrequenciesSlots = 0, int[] musicPairs = null, string soundTestTemplate = null)
         {
             if (pcmBanks == null)
                 throw new ArgumentNullException(nameof(pcmBanks));
@@ -77,7 +77,7 @@ namespace SF2MusicCooker
 
             Instruments = new FMInstruments(ymInstrumentsLength);
 
-            Samples = new PCMInstruments(pcmSlots, pcmNameFormat, pcmBanks);
+            Samples = new PCMInstruments(pcmSlots, pcmNameFormat, pcmBanks, period);
 
             Envelopes = new PSGInstruments(paths.PsgInstruments);
 

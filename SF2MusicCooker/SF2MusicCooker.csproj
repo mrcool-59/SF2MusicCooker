@@ -53,6 +53,7 @@
     <Compile Include="Bank.cs" />
     <Compile Include="BankSFX.cs" />
     <Compile Include="ChannelCommands.cs" />
+    <Compile Include="DACPeriod.cs" />
     <Compile Include="Envelope.cs" />
     <Compile Include="FilePaths.cs" />
     <Compile Include="Furnace\Effect.cs" />

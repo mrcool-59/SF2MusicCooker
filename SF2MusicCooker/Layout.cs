@@ -49,6 +49,9 @@ namespace SF2MusicCooker
         [JsonProperty("pcmNameFormat", Required = Required.Always)]
         private readonly string _pcmNameFormat;
 
+        [JsonProperty("z80clock", Required = Required.Default)]
+        private readonly int _z80clock;
+
         [JsonProperty("ymFrequenciesSlotsPatch", Required = Required.Default)]
         private readonly string _ymFrequenciesSlotsPatch;
 
@@ -68,7 +71,7 @@ namespace SF2MusicCooker
         public Layout(string name, string featureBranch, FilePaths paths, PitchTable.PitchOffsets pitch,
             string musicBanksExtPatch, Bank[] musicBanksExt, Bank[] musicBanks, BankSFX[] sfxBanks,
             string pcmBanksExtPatch, PCMInstruments.BankDefinition[] pcmBanksExt, PCMInstruments.BankDefinition[] pcmBanks, string pcmSlotsPatch, int pcmSlots, string pcmNameFormat,
-            string ymFrequenciesSlotsPatch = null, int ymFrequenciesSlots = 0, string ymMaxInstrumentsPatch = null, int[] musicPairs = null, string soundTestTemplate = null)
+            int z80clock, string ymFrequenciesSlotsPatch = null, int ymFrequenciesSlots = 0, string ymMaxInstrumentsPatch = null, int[] musicPairs = null, string soundTestTemplate = null)
         {
             _name = name ?? throw new ArgumentNullException(nameof(name));
             _featureBranch = featureBranch ?? throw new ArgumentNullException(nameof(featureBranch));
@@ -91,6 +94,8 @@ namespace SF2MusicCooker
             _pcmSlots = pcmSlots;
 
             _pcmNameFormat = pcmNameFormat;
+
+            _z80clock = z80clock;
 
             _ymFrequenciesSlotsPatch = ymFrequenciesSlotsPatch;
             _ymFrequenciesSlots = ymFrequenciesSlots;
@@ -160,7 +165,12 @@ namespace SF2MusicCooker
 
             foreach (BankSFX sfxBank in _sfxBanks) sfxBank.EnableExtraOffset = hasMaxYmInstruments;
 
-            return new Output(_name, _paths, _pitch, musicBanks, _sfxBanks, pcmBanks, pcmSlots, _pcmNameFormat, ymInstrumentsLength, ymFrequenciesSlots, _musicPairs, _soundTestTemplate);
+            VerifyOptionalPatch("DAC_BASE_CLOCK_CYCLES", out int minimalCycles);
+            VerifyOptionalPatch("DAC_PERIOD_CLOCK_CYCLES", out int additionalCycles);
+
+            DACPeriod period = new DACPeriod(_z80clock, minimalCycles, additionalCycles);
+
+            return new Output(_name, _paths, _pitch, musicBanks, _sfxBanks, pcmBanks, pcmSlots, _pcmNameFormat, period, ymInstrumentsLength, ymFrequenciesSlots, _musicPairs, _soundTestTemplate);
         }
 
         /// <summary>

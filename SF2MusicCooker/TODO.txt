@@ -1,4 +1,5 @@
 ﻿Version 1.4:
+- Si nuke all => alors pas besoin de lire les données vanilla? (à explorer)
 - Option to force sustain on all DAC samples
 - Sample resampling [I set up some code in another project + YM PCM sampling rate should be between 8–22 kHz (or 16 kHz actually I got told on Discord)]
 - Generalize 'pairNumber' into array 'aliasNumbers', aliases must reside within the same bank or an error will occur, 'pairNumber' implicitly add an element to 'aliasNumbers'
