@@ -1,13 +1,9 @@
 ﻿Version 1.4:
 - Si nuke all => alors pas besoin de lire les données vanilla? (à explorer)
 - Option to force sustain on all DAC samples
-- Sample resampling [I set up some code in another project + YM PCM sampling rate should be between 8–22 kHz (or 16 kHz actually I got told on Discord)]
-- Generalize 'pairNumber' into array 'aliasNumbers', aliases must reside within the same bank or an error will occur, 'pairNumber' implicitly add an element to 'aliasNumbers'
 - Be extra cautious when a PSG channel uses an instrument that is not a PSG instrument, same remark for FM channels
-- Auto-bank assignment feature
 - Fix the vanilla YM/PSG note counting logic when 'shifting' is involved
-- Rewriter feature further improvements with dump notes enabled
-- Issues on some musics that might be worthwhile to investigate, especially once sample resampling is implemented:
+- Issues on some musics that might be worthwhile to investigate, since DAC has been improved:
 	=> Audible clicks when music fades in (especially when resuming), is DAC channel to blame?
 	=> Music resuming is does weird things randomly in SF2DISASM Cubewiz driver
 	=> Vapor Trail: ugly samples
@@ -19,6 +15,8 @@
 	=> Test-3, Chill City: similar as above, but also has a pretty high pitched sample as well (but it sounds fine)
 
 Version 1.5: (this version should be considered as "will probably never happen" ;-) )
+- Auto-bank assignment feature
+- Rewriter feature further improvements with dump notes enabled
 - Support for "nice to have" effects (marked with '+' in ChannelCommands.cs)
 - Stacked single tick pitch up/down effects can be auto-detected as a "vibrato" or a "portamento" in some cases...
 - Maybe also implement a bank of custom vibrato... (especially for better PSG vibrato compatibility)
