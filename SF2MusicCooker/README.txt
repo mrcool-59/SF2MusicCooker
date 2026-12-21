@@ -55,7 +55,7 @@ GOLDEN RULES (this section is especially relevant to music composers)
 
 1. Please create custom Sega Genesis songs in Furnace in the most basic way: no macros, no extreme octave notes, no exotic effects (see "LIMITATIONS" below for more details).
 2. Your song should rely mostly on the standard 5 FM channels + the 6th channel. You can also use PSG tone channels 7 and 8.
-3. You can use samples in channel 6 (but you won't be able to it as FM channel for the *full* song). Samples should be small and their in-game playback quality will be lower, sadly.
+3. You can use samples in channel 6 (but you won't be able to it as FM channel for the *full* song). Samples should be small and their playback quality is pretty mediocre, sadly.
 4. Important instruments should use FM channels 1, 2, 3 because other channels can be borrowed by sound effects during SF2 gameplay.
 5. Space in the ROM is limited and you should avoid extremely long songs with a ludicrous number of FM instruments / samples ( but you can still try ;-) ).
 
@@ -86,6 +86,7 @@ There is no Extra Bank feature for SFX Bank, you have to fit everything into a s
 For musics and SFXs that use samples, the vanilla game comes with 2 PCM banks (PCM Bank 0 and PCM Bank 1) that are pretty much full.
 Eight Extra PCM banks (PCM Bank Ext 0, 1, 2, 3, 4, 5, 6, 7) have been implemented with 'EXPANDED_PCM_BANKS' patch to provide some much needed breathing room.
 Additionally, the sound driver has been modified to support 128 different samples, up from original 17.
+Sadly, the PCM quality is... not very good in the sound driver. Please do not rely too much on PCM samples.
 
 
 
