@@ -1,5 +1,4 @@
-﻿using SF2MusicCooker.Furnace;
-using System;
+﻿using System;
 
 namespace SF2MusicCooker
 {

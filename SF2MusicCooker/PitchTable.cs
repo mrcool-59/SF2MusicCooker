@@ -124,6 +124,21 @@ namespace SF2MusicCooker
         }
 
         /// <summary>
+        /// Get the indexes of all extra Cube notes that haven't been assigned yet (for either YM or PSG).
+        /// </summary>
+        public byte[] GetExtraNotes(bool psg)
+        {
+            Entry[] source = psg ? _psgNotes : _notes;
+            List<byte> notes = new List<byte>();
+            foreach (Entry entry in source)
+            {
+                if (entry.Frequency < 0) // Extra notes have negative frequency
+                    notes.Add(entry.Note);
+            }
+            return notes.ToArray();
+        }
+
+        /// <summary>
         /// Get Furnace target frequency of a note.
         /// </summary>
         public static int GetFurnaceFrequency(int a4tuning, int note)
@@ -460,16 +475,22 @@ namespace SF2MusicCooker
             return entries;
         }
 
-        public PitchTable(PitchOffsets offsets, string ymFrequenciesPath, string psgFrequenciesPath, string notesNamePath, int ymFrequenciesSlots)
+        private void HandleExtra(ref Entry[] notes, int slots)
+        {
+            // We might have room to expand YM/PSG frequencies a little...
+            int extraLength = slots - notes.Length;
+            if (extraLength >= 0) notes = Tools.Combine(notes, MakeExtra(notes.Length, extraLength));
+        }
+
+        public PitchTable(PitchOffsets offsets, string ymFrequenciesPath, string psgFrequenciesPath, string notesNamePath, int ymFrequenciesSlots, int psgFrequenciesSlots)
         {
             _offsets = offsets;
             _notes = ReadFrequencies(ymFrequenciesPath, false);
             _psgNotes = ReadFrequencies(psgFrequenciesPath, true);
             _names = Tools.ReadASMEnumReverseMap(notesNamePath);
 
-            // We might have room to expand YM frequencies a little...
-            int extraLength = ymFrequenciesSlots - _notes.Length;
-            if (extraLength >= 0) _notes = Tools.Combine(_notes, MakeExtra(_notes.Length, extraLength));
+            HandleExtra(ref _notes, ymFrequenciesSlots);
+            HandleExtra(ref _psgNotes, psgFrequenciesSlots);
         }
 
         private PitchTable()

@@ -57,7 +57,7 @@ namespace SF2MusicCooker
         /// </summary>
         public bool SupportCustomFrequencies { get; }
 
-        public Output(string name, FilePaths paths, PitchTable.PitchOffsets pitch, Bank[] banks, BankSFX[] sfxBanks, PCMInstruments.BankDefinition[] pcmBanks, int pcmSlots, string pcmNameFormat, DACPeriod period, int ymInstrumentsLength, int ymFrequenciesSlots = 0, int[] musicPairs = null, string soundTestTemplate = null)
+        public Output(string name, FilePaths paths, PitchTable.PitchOffsets pitch, Bank[] banks, BankSFX[] sfxBanks, PCMInstruments.BankDefinition[] pcmBanks, int pcmSlots, string pcmNameFormat, DACPeriod period, int ymInstrumentsLength, int ymFrequenciesSlots = 0, int psgFrequenciesSlots = 0, int[] musicPairs = null, string soundTestTemplate = null)
         {
             if (pcmBanks == null)
                 throw new ArgumentNullException(nameof(pcmBanks));
@@ -81,7 +81,7 @@ namespace SF2MusicCooker
 
             Envelopes = new PSGInstruments(paths.PsgInstruments);
 
-            Pitch = new PitchTable(pitch, paths.YmFrequencies, paths.PsgFrequencies, paths.NoteNames, ymFrequenciesSlots);
+            Pitch = new PitchTable(pitch, paths.YmFrequencies, paths.PsgFrequencies, paths.NoteNames, ymFrequenciesSlots, psgFrequenciesSlots);
 
             SupportSamples = File.Exists(Tools.Rename(paths.PcmSamples, "pcm_samples-standard.asm"));
 
@@ -274,20 +274,21 @@ namespace SF2MusicCooker
         /// <summary>
         /// Recycle unused Cube notes to be able to hit Furnace notes from originally unsupported octaves in the custom musics.
         /// </summary>
-        public void PlanExtendedNotes(Input[] inputs, bool enabled, bool print)
+        public void PlanExtendedNotes(Input[] inputs, bool enabled, bool keepVanillaNotes, bool print)
         {
             if (!enabled || inputs == null || inputs.Length == 0 || !SupportCustomFrequencies) return;
 
             // We start off by counting Cube notes of vanilla musics / SFXs
-            NoteCounter cubeCounter = CountVanillaNotes();
+            NoteCounter cubeCounter = new NoteCounter();
+            if (!keepVanillaNotes) CountVanillaNotes(cubeCounter);
 
             // We need then to count the Cube and Furnace notes of custom musics / SFXs
             NoteCounter furnaceCounter = new NoteCounter();
             Pitch.CountNotes(inputs, cubeCounter, furnaceCounter);
 
             // Then we show to the user Cube notes that are unused by the sound driver
-            byte[] unusedNotes = Pitch.GetNotes(false, note => cubeCounter.Get(note, false) == 0);
-            byte[] unusedPsgNotes = Pitch.GetNotes(true, note => cubeCounter.Get(note, true) == 0);
+            byte[] unusedNotes = keepVanillaNotes ? Pitch.GetExtraNotes(false) : Pitch.GetNotes(false, note => cubeCounter.Get(note, false) == 0);
+            byte[] unusedPsgNotes = keepVanillaNotes ? Pitch.GetExtraNotes(true) : Pitch.GetNotes(true, note => cubeCounter.Get(note, true) == 0);
             if (print) PrintUnusedNotes(unusedNotes.Length, unusedPsgNotes.Length);
 
             // Set-up a metric to identify the top priority notes to add
@@ -307,16 +308,12 @@ namespace SF2MusicCooker
             Pitch.ExtendPSGNotes(unusedPsgNotes, sortedPsgNotes);
         }
 
-        private NoteCounter CountVanillaNotes()
+        private void CountVanillaNotes(NoteCounter counter)
         {
-            NoteCounter counter = new NoteCounter();
-
             void Process(Sheet sheet) { if (sheet.Built) Pitch.CountNotes(sheet, counter); }
 
             foreach (Song song in GetAllSongs(false)) Process(song.Sheet);
             foreach (SFX sfx in GetAllSFXs(false)) Process(sfx.Sheet);
-
-            return counter;
         }
 
         private void PrintUnusedNotes(int ymCount, int psgCount)

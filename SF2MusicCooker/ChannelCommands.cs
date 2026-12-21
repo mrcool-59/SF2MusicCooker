@@ -177,6 +177,9 @@ namespace SF2MusicCooker
             // PSG channel: ensure the channel starts OFF
             if (psg && firstEventTicks > 1) commands.Add("psgInst 0");
 
+            // Force stereo command to be output to pan to center if the option is enabled
+            if (!psg && options.InitializeStereo) currentPan = 0xFF;
+
             // Write initial silence (before the first note)
             WriteSilence(firstEventTicks - 1);
 

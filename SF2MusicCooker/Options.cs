@@ -42,6 +42,7 @@ namespace SF2MusicCooker
         public readonly int DivideRows;
         public readonly bool BetterCompression;
         public readonly bool PreserveRate;
+        public readonly bool InitializeStereo;
         public readonly bool RemoveRelease;
         public readonly bool RemoveOff;
         public readonly bool RemoveVol;
@@ -104,6 +105,7 @@ namespace SF2MusicCooker
                                other.DivideRows != 0 ? other.DivideRows : DivideRows,
                                other.BetterCompression || BetterCompression,
                                other.PreserveRate || PreserveRate,
+                               other.InitializeStereo || InitializeStereo,
                                other.RemoveRelease || RemoveRelease,
                                other.RemoveOff || RemoveOff,
                                other.RemoveVol || RemoveVol,
@@ -177,6 +179,7 @@ namespace SF2MusicCooker
             DivideRows = Tools.ParseIntArg(args, divideLongRegex, divideShortRegex, 0);
             BetterCompression = Exists("--bettercompression") || Exists("-bc");
             PreserveRate = Exists("--preserverate") || Exists("-pr");
+            InitializeStereo = Exists("--initializestereo") || Exists("-is");
             RemoveRelease = Exists("--removerelease") || Exists("-rr");
             RemoveOff = Exists("--removeoff") || Exists("-ro");
             RemoveVol = Exists("--removevol") || Exists("-rv");
@@ -198,7 +201,7 @@ namespace SF2MusicCooker
             else if (Exists("--volume:nearest") || Exists("-v:n")) VolumeMode = "nearest";
         }
 
-        private Options(int mute, int isolate, int[] muteInstruments, bool muteSamples, bool enableRewrite, int divideRows, bool betterCompression, bool preserveRate,
+        private Options(int mute, int isolate, int[] muteInstruments, bool muteSamples, bool enableRewrite, int divideRows, bool betterCompression, bool preserveRate, bool initializeStereo,
             bool removeRelease, bool removeOff, bool removeVol, bool removePan, bool removeLegato,
             bool noEnvelopeGuessing, bool noNoteMacros, bool noOptimize, bool dumpNotes, bool dumpUncompressed, int transposeFM, int transposePSG,
             float sampleRateCoeff, float volumeCoeff, float volumeFMCoeff, float volumePSGCoeff, float volumeSampleCoeff, string volumeMode)
@@ -211,6 +214,7 @@ namespace SF2MusicCooker
             DivideRows = divideRows;
             BetterCompression = betterCompression;
             PreserveRate = preserveRate;
+            InitializeStereo = initializeStereo;
             RemoveRelease = removeRelease;
             RemoveOff = removeOff;
             RemoveVol = removeVol;
@@ -234,6 +238,6 @@ namespace SF2MusicCooker
         /// <summary>
         /// The default options.
         /// </summary>
-        public static readonly Options Default = new Options(0, 0, new int[0], false, false, 0, false, false, false, false, false, false, false, false, false, false, false, false, 0, 0, 1f, 1f, 1f, 1f, 1f, null);
+        public static readonly Options Default = new Options(0, 0, new int[0], false, false, 0, false, false, false, false, false, false, false, false, false, false, false, false, false, 0, 0, 1f, 1f, 1f, 1f, 1f, null);
     }
 }

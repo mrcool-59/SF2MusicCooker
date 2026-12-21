@@ -54,7 +54,7 @@ namespace SF2MusicCooker
                 output.RemoveUnusedAssets(true);
 
                 // Plan extended notes
-                output.PlanExtendedNotes(inputs.ToArray(), !arguments.DisableExtendedNotes, true);
+                output.PlanExtendedNotes(inputs.ToArray(), !arguments.DisableExtendedNotes, !arguments.RecycleUnusedNotes, true);
 
                 // Build sheets that have been deferred
                 int done = 0;

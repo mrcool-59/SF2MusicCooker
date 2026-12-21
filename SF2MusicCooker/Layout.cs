@@ -58,6 +58,12 @@ namespace SF2MusicCooker
         [JsonProperty("ymFrequenciesSlots", Required = Required.Default)]
         private readonly int _ymFrequenciesSlots;
 
+        [JsonProperty("psgFrequenciesSlotsPatch", Required = Required.Default)]
+        private readonly string _psgFrequenciesSlotsPatch;
+
+        [JsonProperty("psgFrequenciesSlots", Required = Required.Default)]
+        private readonly int _psgFrequenciesSlots;
+
         [JsonProperty("ymMaxInstrumentsPatch", Required = Required.Default)]
         private readonly string _ymMaxInstrumentsPatch;
 
@@ -71,7 +77,8 @@ namespace SF2MusicCooker
         public Layout(string name, string featureBranch, FilePaths paths, PitchTable.PitchOffsets pitch,
             string musicBanksExtPatch, Bank[] musicBanksExt, Bank[] musicBanks, BankSFX[] sfxBanks,
             string pcmBanksExtPatch, PCMInstruments.BankDefinition[] pcmBanksExt, PCMInstruments.BankDefinition[] pcmBanks, string pcmSlotsPatch, int pcmSlots, string pcmNameFormat,
-            int z80clock, string ymFrequenciesSlotsPatch = null, int ymFrequenciesSlots = 0, string ymMaxInstrumentsPatch = null, int[] musicPairs = null, string soundTestTemplate = null)
+            int z80clock, string ymFrequenciesSlotsPatch = null, int ymFrequenciesSlots = 0, string psgFrequenciesSlotsPatch = null, int psgFrequenciesSlots = 0,
+            string ymMaxInstrumentsPatch = null, int[] musicPairs = null, string soundTestTemplate = null)
         {
             _name = name ?? throw new ArgumentNullException(nameof(name));
             _featureBranch = featureBranch ?? throw new ArgumentNullException(nameof(featureBranch));
@@ -99,6 +106,9 @@ namespace SF2MusicCooker
 
             _ymFrequenciesSlotsPatch = ymFrequenciesSlotsPatch;
             _ymFrequenciesSlots = ymFrequenciesSlots;
+
+            _psgFrequenciesSlotsPatch = psgFrequenciesSlotsPatch;
+            _psgFrequenciesSlots = psgFrequenciesSlots;
 
             _ymMaxInstrumentsPatch = ymMaxInstrumentsPatch;
 
@@ -154,6 +164,9 @@ namespace SF2MusicCooker
             bool hasExtYmFrequencies = VerifyOptionalPatch(_ymFrequenciesSlotsPatch, out int extYmFrequencies);
             Console.WriteLine("> Expanded YM frequencies are {0} (value: {1})", hasExtYmFrequencies ? "ENABLED" : "DISABLED", extYmFrequencies);
 
+            bool hasExtPsgFrequencies = VerifyOptionalPatch(_psgFrequenciesSlotsPatch, out int extPsgFrequencies);
+            Console.WriteLine("> Expanded PSG frequencies are {0} (value: {1})", hasExtPsgFrequencies ? "ENABLED" : "DISABLED", extPsgFrequencies);
+
             bool hasMaxYmInstruments = VerifyOptionalPatch(_ymMaxInstrumentsPatch, out _);
             Console.WriteLine("> Expanded YM instruments are {0}", hasMaxYmInstruments ? "ENABLED" : "DISABLED");
 
@@ -161,6 +174,7 @@ namespace SF2MusicCooker
             PCMInstruments.BankDefinition[] pcmBanks = hasExtPcmBanks ? Tools.Combine(_pcmBanksExt, _pcmBanks) : _pcmBanks;
             int pcmSlots = hasExtPcmBanks ? extPcmEntries : _pcmSlots;
             int ymFrequenciesSlots = hasExtYmFrequencies ? extYmFrequencies : _ymFrequenciesSlots;
+            int psgFrequenciesSlots = hasExtPsgFrequencies ? extPsgFrequencies : _psgFrequenciesSlots;
             int ymInstrumentsLength = hasMaxYmInstruments ? FMInstruments.MAX_LENGTH : FMInstruments.DEFAULT_LENGTH;
 
             foreach (BankSFX sfxBank in _sfxBanks) sfxBank.EnableExtraOffset = hasMaxYmInstruments;
@@ -170,7 +184,7 @@ namespace SF2MusicCooker
 
             DACPeriod period = new DACPeriod(_z80clock, minimalCycles, additionalCycles);
 
-            return new Output(_name, _paths, _pitch, musicBanks, _sfxBanks, pcmBanks, pcmSlots, _pcmNameFormat, period, ymInstrumentsLength, ymFrequenciesSlots, _musicPairs, _soundTestTemplate);
+            return new Output(_name, _paths, _pitch, musicBanks, _sfxBanks, pcmBanks, pcmSlots, _pcmNameFormat, period, ymInstrumentsLength, ymFrequenciesSlots, psgFrequenciesSlots, _musicPairs, _soundTestTemplate);
         }
 
         /// <summary>

@@ -114,7 +114,8 @@ OPTIONS (those can save your day or at least work around problems!)
 SF2 Music Cooker can be run with the following option switches to alter its behavior: (must appear after the 1st argument)
 
 --includeoriginalnames		or		-ion	Include original names of replaced musics (in the sound test)
---disableextendednotes		or		-det	Prevents the tool from recycling unused SF2 sound driver notes (unsupported notes will use the closest vanilla SF2 note instead)
+--disableextendednotes		or		-det	Prevents the tool from using extra YM/PSG notes (unsupported notes will use the closest vanilla SF2 note instead)
+--recycleunusednotes		or		-run	(Only if extended notes are enabled) Allow the tool to recycle unused SF2 sound driver notes for new notes
 --bettercompression			or		-bt		Improve slightly compression at the cost of increased generation time
 --vanilla					or		-v		Do not read input files and generate an output that should perfectly replicate vanilla musics/SFXs
 --nukemusic					or		-nm		Replace musics from vanilla game by empty musics (can be useful as a temporary bank size issue workaround)
@@ -136,6 +137,7 @@ The following options can be specified globally or per-music/per-SFX:
 --enablerewrite				or		-er		(Experimental feature) Enable tricks to support volume/panning changes between notes, will increase size of output and alter the results
 --divide=x					or		-d=x	(Experimental feature) Divide the number of rows of each pattern by x and try to fit notes the best we can (number of rows must be dividable by x)
 --preserverate				or		-pr		Disable tricks to support properly musics below 13 hz and fix SFXs play speed (see caveat below for explanations)
+--initializestereo			or		-is		Ensure the channel data starts with a stereo command that outputs to left+right instead of assuming the sound driver will do it
 --removerelease				or		-rr		Remove all note release commands (===) in all channels
 --removeoff					or		-ro		Remove all note off commands (OFF) in all channels
 --removevol					or		-rv		Remove all volume effects in all channels

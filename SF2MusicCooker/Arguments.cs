@@ -12,6 +12,7 @@ namespace SF2MusicCooker
         public readonly string InputFolder;
         public readonly bool IncludeOriginalNames;
         public readonly bool DisableExtendedNotes;
+        public readonly bool RecycleUnusedNotes;
         public readonly bool Vanilla;
         public readonly bool NukeMusic;
         public readonly bool NukeSFX;
@@ -47,6 +48,7 @@ namespace SF2MusicCooker
             InputFolder = Tools.ParseStringArg(args, inputLongRegex, inputShortRegex);
             IncludeOriginalNames = Exists("--includeoriginalnames") || Exists("-ion");
             DisableExtendedNotes = Exists("--disableextendednotes") || Exists("-den");
+            RecycleUnusedNotes = Exists("--recycleunusednotes") || Exists("-run");
             Vanilla = Exists("--vanilla") || Exists("-v");
             NukeMusic = Exists("--nukemusic") || Exists("-nm") || Exists("--nukeall") || Exists("-na");
             NukeSFX = Exists("--nukesfx") || Exists("-ns") || Exists("--nukeall") || Exists("-na");
