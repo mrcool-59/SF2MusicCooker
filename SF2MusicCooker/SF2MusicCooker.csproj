@@ -288,6 +288,9 @@
     <None Include="Test-Bonus\+music58-Lemon.fur">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
+    <None Include="Test-Bonus\+music59%4036-Final Battle DAC.fur">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
     <None Include="Test-Bonus\+music63-Vapor Trail.fur">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>

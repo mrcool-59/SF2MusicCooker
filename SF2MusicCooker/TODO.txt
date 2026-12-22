@@ -1,4 +1,4 @@
-﻿Version 1.4:
+﻿Version 1.5:
 - Si nuke all => alors pas besoin de lire les données vanilla? (à explorer)
 - Option to force sustain on all DAC samples
 - Be extra cautious when a PSG channel uses an instrument that is not a PSG instrument, same remark for FM channels
@@ -14,7 +14,7 @@
 	=> Test-3, Battlefield: similar as above, some clicks when FM / PCM samples are both enabled and play
 	=> Test-3, Chill City: similar as above, but also has a pretty high pitched sample as well (but it sounds fine)
 
-Version 1.5: (this version should be considered as "will probably never happen" ;-) )
+Version 1.6: (this version should be considered as "will probably never happen" ;-) )
 - Auto-bank assignment feature
 - Rewriter feature further improvements with dump notes enabled
 - Support for "nice to have" effects (marked with '+' in ChannelCommands.cs)
