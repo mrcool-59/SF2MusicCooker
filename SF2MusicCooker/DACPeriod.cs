@@ -7,6 +7,7 @@ namespace SF2MusicCooker
         public readonly int ClockRate;
         public readonly int MinimalCycles;
         public readonly int AdditionalCycles;
+        public readonly int VanillaCycles;
 
         /// <summary>
         /// Get sample rate from 'period'.
@@ -37,16 +38,20 @@ namespace SF2MusicCooker
         /// </summary>
         public int TranslateVanillaPeriod(int vanillaPeriod)
         {
-            return ComputePeriod(LegacyComputeRate(vanillaPeriod));
+            if (VanillaCycles == 0) return ComputePeriod(LegacyComputeRate(vanillaPeriod));
+
+            int rate = ClockRate / (VanillaCycles + AdditionalCycles * (vanillaPeriod - 1));
+            return ComputePeriod(rate);
         }
 
-        public DACPeriod(int clockRate, int minimalCycles, int additionalCycles)
+        public DACPeriod(int clockRate, int minimalCycles, int additionalCycles, int vanillaCycles)
         {
             if (clockRate <= 0 || minimalCycles <= 0 || additionalCycles <= 0) return;
 
             ClockRate = clockRate;
             MinimalCycles = minimalCycles;
             AdditionalCycles = additionalCycles;
+            VanillaCycles = vanillaCycles;
         }
 
         private static int LegacyComputeRate(int period)

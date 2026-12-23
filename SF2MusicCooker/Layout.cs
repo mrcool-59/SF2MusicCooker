@@ -181,8 +181,9 @@ namespace SF2MusicCooker
 
             VerifyOptionalPatch("DAC_BASE_CLOCK_CYCLES", out int minimalCycles);
             VerifyOptionalPatch("DAC_PERIOD_CLOCK_CYCLES", out int additionalCycles);
+            VerifyOptionalPatch("DAC_VANILLA_CLOCK_CYCLES", out int vanillaCycles);
 
-            DACPeriod period = new DACPeriod(_z80clock, minimalCycles, additionalCycles);
+            DACPeriod period = new DACPeriod(_z80clock, minimalCycles, additionalCycles, vanillaCycles);
 
             return new Output(_name, _paths, _pitch, musicBanks, _sfxBanks, pcmBanks, pcmSlots, _pcmNameFormat, period, ymInstrumentsLength, ymFrequenciesSlots, psgFrequenciesSlots, _musicPairs, _soundTestTemplate);
         }
